@@ -1,4 +1,4 @@
-# Isobara 1.2.0
+# Isobara
 
 Applicazione web self-hosted per il confronto delle previsioni meteo a cinque giorni, da oggi al quarto giorno successivo, secondo l'ora di Roma. Il punto iniziale è Padova; la località si può cambiare dalla ricerca o dalla mappa.
 
