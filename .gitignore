@@ -1,0 +1,17 @@
+# Segreti e ambiente locale
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,114 @@
+<!-- filepath: anteprima.html -->
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Isobara · Sfondi alpini</title>
+  <link rel="icon" href="app/static/mark.svg">
+  <link rel="stylesheet" href="app/static/style.css">
+  <link rel="stylesheet" href="app/static/sfondi.css">
+  <script defer src="app/static/sfondi.js"></script>
+  <style>
+    main {width: min(94%, 890px); margin: 0 auto; padding: 28px 0 42px}
+    .riga, .strumenti, .scelte {display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+    .riga, .strumenti {justify-content:space-between}
+    .riga {border-bottom:1px solid var(--edge); padding-bottom:18px}
+    .riga button, .scelte, .apri {background:var(--card); border:1px solid var(--edge); border-radius:28px}
+    .riga button, .scelte button, .apri {font-size:14px; font-weight:600; padding:8px 15px}
+    .scelte {gap:0; padding:3px}
+    .scelte button {border-radius:24px}
+    .scelte [aria-pressed=true] {color:var(--card); background:var(--ink)}
+    main h1 {font-size:clamp(23px, 4vw, 32px); margin:24px 0 2px; letter-spacing:-.9px}
+    p {color:var(--muted); margin:0 0 16px}
+    .strumenti {margin:20px auto 16px}
+    .hero-body {min-height:clamp(226px, 32vw, 292px); display:flex; flex-direction:column; justify-content:center}
+    #galleria {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; margin:20px 0}
+    #galleria button {border:1px solid var(--edge); font-size:14px; font-weight:600; border-radius:14px; background:var(--card); display:flex; align-items:center; flex-direction:column; overflow:hidden}
+    #galleria button[aria-pressed=true] {outline:3px solid var(--brand); outline-offset:2px; color:var(--brand)}
+    #galleria span {margin:auto; padding:9px 3px}
+    #galleria img {display:block; width:100%; aspect-ratio:1.9; object-fit:cover; object-position:67%}
+    #nome {font:13px/1.5 monospace; overflow-wrap:anywhere; color:var(--muted); margin:9px 0}
+    @media(max-width:720px){#galleria {grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:520px){#galleria {grid-template-columns:repeat(2,minmax(0,1fr))} .scelte button,.apri{padding:7px 10px; font-size:13px} main{padding-top:16px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="riga">
+      <div class="brand"><img src="app/static/mark.svg" width="38" height="38" alt="">Isobara</div>
+      <button id="tema" aria-pressed="false">Tema scuro</button>
+    </div>
+    <h1>Il meteo sul lago</h1>
+    <p>Anteprima della scheda Adesso con dati di esempio. Scegli una scena per provarla.</p>
+    <div class="strumenti">
+      <div class="scelte" role="group" aria-label="Luce sul paesaggio">
+        <button id="giorno" aria-pressed="true">Giorno</button>
+        <button id="notte" aria-pressed="false">Notte</button>
+      </div>
+      <a id="apri" class="apri" target="_blank" rel="noopener">Apri SVG</a>
+    </div>
+    <article class="hero">
+      <div class="hero-body">
+        <div class="eyebrow"><i></i> Adesso <span id="date"></span></div>
+        <div id="temp"></div><div id="sky" aria-live="polite"></div><div id="feel"></div>
+      </div>
+    </article>
+    <div id="nome"></div>
+    <div id="galleria" role="group" aria-label="Condizioni meteo"></div>
+    <a id="neutro" target="_blank" rel="noopener">Vedi lo sfondo per i dati non disponibili</a>
+  </main>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const byId = id => document.getElementById(id);
+      const scenes = [["clear","Sereno",26],["partly_cloudy","Parzialmente nuvoloso",21],["cloudy","Cielo coperto",16],["fog","Nebbia",6],["drizzle","Pioviggine",13],["rain","Pioggia",12],["heavy_rain","Pioggia intensa",10],["sleet","Pioggia mista a neve",2],["snow","Neve",-3],["thunderstorm","Temporale",17]];
+      const sky = window.IsobaraSky;
+      let day = true, selection = 0;
+      function choose(n) {
+        selection = n;
+        const [icon, label, temp] = scenes[n];
+        const value = temp - (day ? 0 : 3);
+        sky.show(icon, day);
+        byId('date').textContent = day ? '14:00' : '23:00';
+        byId('temp').innerHTML = value + '<sup>°C</sup>';
+        byId('sky').textContent = label;
+        byId('feel').textContent = 'Percepita ' + (value - 1) + ' °C';
+        byId('apri').href = sky.url(icon, day);
+        byId('nome').textContent = byId('apri').pathname.split('/').pop();
+        Array.from(byId('galleria').children).forEach((button, index) => {
+          button.setAttribute('aria-pressed', index === selection);
+        });
+      }
+      function light(value) {
+        day = value;
+        byId('giorno').setAttribute('aria-pressed', day);
+        byId('notte').setAttribute('aria-pressed', !day);
+        byId('galleria').querySelectorAll('img').forEach((img, i) => {
+          img.src = sky.url(scenes[i][0], day);
+        });
+        choose(selection);
+      }
+      scenes.forEach(([,label],i) => {
+        const button = document.createElement('button');
+        const image = new Image();
+        image.alt = '';
+        const name = document.createElement('span');
+        name.textContent = label;
+        button.append(image, name);
+        button.onclick = () => choose(i);
+        byId('galleria').append(button);
+      });
+      byId('giorno').onclick = () => light(true);
+      byId('notte').onclick = () => light(false);
+      byId('tema').onclick = () => {
+        const dark = document.documentElement.classList.toggle('dark');
+        byId('tema').setAttribute('aria-pressed', dark);
+        byId('tema').textContent = dark ? 'Tema chiaro' : 'Tema scuro';
+      };
+      byId('neutro').href = sky.url(null, true);
+      matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => light(day));
+      light(true);
+    });
+  </script>
+</body>
+</html>

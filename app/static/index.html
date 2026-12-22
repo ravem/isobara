@@ -1,0 +1,169 @@
+<!-- filepath: app/static/index.html -->
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Isobara · Confronto meteo</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./sfondi.css">
+  <script defer src="https://unpkg.com/chart.js@4.4.7/dist/chart.umd.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script defer src="./sfondi.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a class="brand" href="#panoramica"><img src="./mark.svg" alt="" width="39" height="39">Isobara</a>
+    <nav aria-label="Sezioni">
+      <a href="#panoramica" aria-current="page">Panoramica</a>
+      <a href="#modelli">Modelli</a>
+      <a href="#radar">Radar</a>
+    </nav>
+    <div id="searchBox">
+      <form id="search" role="search">
+        <span data-icon="search"></span>
+        <input id="query" placeholder="Cerca località, rifugi, monti…" autocomplete="off" maxlength="120" type="search" aria-label="Cerca località, rifugi o monti" aria-controls="results">
+      </form>
+      <div id="results" hidden></div>
+    </div>
+    <button class="square" id="theme" aria-label="Cambia tema" title="Cambia tema"></button>
+  </div></header>
+  <main class="wrap">
+    <div class="line heading">
+      <div><h1 id="place"></h1><span id="region"></span></div>
+      <div class="update"><span id="status" role="status">Pronta</span><button class="square" title="Scarica nuovi dati" aria-label="Aggiorna dati" id="refresh" data-icon="refresh" disabled></button></div>
+    </div>
+    <p id="warning" role="alert" hidden></p>
+    <section id="panoramica" class="grid">
+      <article class="hero">
+        <div class="hero-body">
+          <div class="eyebrow"><i></i> Adesso <span id="date"></span></div>
+          <div id="temp">–°</div>
+          <div id="sky"></div>
+          <div id="feel"></div>
+        </div>
+        <div class="metrics" id="metrics"></div>
+      </article>
+      <article class="week">
+        <div class="line"><h2>Previsioni a 5 giorni</h2><span data-icon="calendar"></span></div>
+        <div id="days"></div>
+      </article>
+      <article class="graph" id="graph">
+        <div class="line">
+          <h2>Confronto modelli</h2>
+          <select id="measure" aria-label="Parametro del grafico">
+            <option value="temperature">Temperatura</option>
+            <option value="precipitation_mm">Precipitazioni</option>
+            <option value="probability">Probabilità precip.</option>
+            <option value="rain_mm">Pioggia</option>
+            <option value="snow_cm">Neve fresca</option>
+            <option value="freezing_m">Zero termico</option>
+            <option value="wind_kmh">Vento</option>
+            <option value="humidity">Umidità</option>
+            <option value="apparent">Percepita</option>
+            <option value="cloud_cover">Nuvolosità</option>
+          </select>
+        </div>
+        <div class="line chart-tools"><div id="legend"></div>
+          <select aria-label="Periodo del grafico" id="period"><option value="all">5 giorni</option></select>
+        </div>
+        <div id="plot"><canvas id="chart" role="img" aria-label="Confronto orario tra modelli"></canvas></div>
+        <small id="chartNote"></small>
+      </article>
+      <article class="analysis">
+        <div class="line"><h2><span data-icon="spark"></span>Sintesi meteo</h2><span id="source" class="badge"></span></div>
+        <p id="summary" aria-live="polite">Inserisci una località nella ricerca o seleziona un punto sulla mappa.</p>
+        <small id="summaryNote" role="status"></small>
+        <a id="openLog" href="#uso">Registro OpenRouter →</a>
+        <div class="bottom">
+          <div id="availability"></div>
+          <a href="#modelli">Esamina i modelli <span data-icon="arrow"></span></a>
+        </div>
+      </article>
+    </section>
+    <section id="modelli" hidden>
+      <div class="line section-title"><h2>Dati per modello</h2><select id="detailDay" aria-label="Giorno del dettaglio orario"></select></div>
+      <div id="providers"></div>
+    </section>
+    <section id="radar" hidden>
+      <article>
+        <div class="line"><h2>Radar precipitazioni</h2><button class="square" title="Aggiorna radar" aria-label="Aggiorna radar" id="newRadar" data-icon="refresh"></button></div>
+        <p>Seleziona un punto sulla mappa per caricarne le previsioni.</p>
+        <div id="map"></div>
+        <div id="controls">
+          <button class="square" id="play" disabled aria-label="Riproduci radar" data-icon="play"></button>
+          <input type="range" min="0" max="0" value="0" disabled id="frame" aria-label="Orario radar">
+          <b id="radarTime"></b>
+          <label>Opacità <input id="opacity" type="range" value="75" min="0" max="100"></label>
+        </div>
+        <small id="radarStatus" role="status"></small>
+        <p><a href="#panoramica">Vai alle previsioni della località selezionata →</a></p>
+      </article>
+    </section>
+    <section id="uso" hidden aria-labelledby="usageTitle">
+      <div class="line heading">
+        <div><h1 id="usageTitle">Uso API</h1><span id="keyState" class="badge">OpenRouter Free</span></div>
+        <button id="refreshUsage" type="button"><span data-icon="refresh"></span>Aggiorna registro</button>
+      </div>
+      <p class="usageIntro" id="usageMessage" role="status">Lettura del registro…</p>
+      <div class="counters">
+        <article>
+          <h2>Richieste di Isobara</h2>
+          <strong id="localUsed">–</strong>
+          <progress id="localBar" aria-label="Limite locale consumato" max="40" value="0"></progress>
+          <small id="localDetail"></small>
+        </article>
+        <article>
+          <h2>Quota gratuita account</h2>
+          <strong id="remoteUsed">–</strong>
+          <progress id="remoteBar" aria-label="Quota account consumata" max="1" value="0"></progress>
+          <small id="remoteDetail">Verifica in corso…</small>
+        </article>
+        <article>
+          <h2>Token di Isobara</h2>
+          <strong id="tokenCount">–</strong>
+          <small id="tokenDetail"></small>
+        </article>
+      </div>
+      <article class="log">
+        <div class="line">
+          <h2>Registro di Isobara</h2>
+          <select id="logFilter" aria-label="Filtra registro">
+            <option value="all">Tutti gli eventi</option>
+            <option value="request">Chiamate API</option>
+            <option value="cache">Riuso e cache</option>
+            <option value="problem">Errori e blocchi</option>
+          </select>
+        </div>
+        <div id="logStats"></div>
+        <div class="scroll" tabindex="0" aria-label="Eventi recenti">
+          <table>
+            <thead><tr><th>Data e ora</th><th>Evento</th><th>Esito</th><th>Coordinate</th><th>Modello</th><th>Ingresso</th><th>Uscita</th><th>Token totali</th><th>Durata</th><th>Costo USD</th></tr></thead>
+            <tbody id="events"></tbody>
+          </table>
+        </div>
+        <p id="logEmpty" hidden>Nessun evento da mostrare.</p>
+        <small id="logInfo"></small>
+      </article>
+      <div class="usageHelp">
+        <p>Il registro conserva in RAM gli ultimi 100 eventi. Al riavvio si azzerano registro e contatori locali. Cache, richieste condivise e blocchi locali non consumano la quota delle generazioni.</p>
+        <p>La quota OpenRouter comprende anche altre applicazioni dello stesso account e può aggiornarsi con ritardo. Il trattino indica un dato non disponibile.</p>
+        <a href="https://openrouter.ai/activity" target="_blank" rel="noopener noreferrer">Apri attività su OpenRouter</a>
+      </div>
+    </section>
+    <footer>
+      <span>Orari di Roma · <a href="https://open-meteo.com/">Open-Meteo</a> · ItaliaMeteo ARPAE · MeteoSwiss · ECMWF · <a href="https://www.meteoblue.com/">meteoblue</a> · <a href="https://open-meteo.com/en/docs/dwd-api">DWD ICON-EU</a> · <a href="https://www.rainviewer.com/">RainViewer</a> · <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span>
+      <details><summary>Come leggere i dati</summary>
+        <p>La panoramica mostra le mediane dei valori disponibili. Per il cielo usa la categoria più frequente. A parità sceglie la prima fonte in ordine di elenco. Le condizioni attuali provengono dai modelli. La fascia colorata va dalla minima alla massima mediana. Seleziona un giorno per filtrare il grafico.</p>
+        <p>I giorni parziali sono esclusi dalle mediane. La goccia indica la probabilità di precipitazioni. L’asterisco segnala il dato integrativo Open-Meteo Best Match, conteggiato una sola volta nella mediana. Il trattino indica un dato assente. Lo zero termico indica l’altitudine dell’aria a 0 °C, la quota neve può essere diversa.</p>
+        <p>Le precipitazioni totali comprendono anche neve equivalente e rovesci. Per Meteoblue la neve fresca è stimata con 1 cm per mm d’acqua nevosa.</p>
+      </details>
+      <p><a href="#uso">Registro e uso API →</a></p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+/* filepath: app/static/sfondi.css */
+.hero {
+  background: #e2f0f2;
+}
+.dark .hero {
+  background: #143341;
+}
+.hero:before, .dark .hero:before {
+  content: none;
+}
+.hero-body {
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1;
+  background: linear-gradient(130deg, #d8f3ef, #93c1cf);
+}
+.hero-body .paesaggio, .hero-body::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+.hero-body .paesaggio {
+  z-index: -3;
+  object-fit: cover;
+  object-position: 55% 38%;
+  animation: apparizione .55s ease-out;
+}
+.hero-body .paesaggio:first-child {
+  z-index: -2;
+}
+@keyframes apparizione {
+  from {opacity: 0}
+  to {opacity: 1}
+}
+.hero-body::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, #effbf9fa, #eaf8f6df 24%, #e8f8f6ad 37%, transparent 58%);
+}
+.dark .hero-body::before, .hero-body.notte::before {
+  background: linear-gradient(90deg, #0b2436f7, #0b283bd9 26%, #0d253994 39%, transparent 61%);
+}
+.hero .notte, .hero .notte :is(#date, .eyebrow, #feel) {
+  color: #effbff;
+}
+.hero .notte .eyebrow i, .dark .hero .eyebrow i {
+  background: #54e6bd;
+  box-shadow: 0 0 0 4px #54e6bd30;
+}
+@media (max-width: 720px), (min-width: 831px) and (max-width: 1100px) {
+  .hero-body::before {
+    background: linear-gradient(90deg, #effbf9fa, #effbf9da 35%, transparent 72%),
+      linear-gradient(28deg, #effbf9eb 12%, transparent 50%);
+  }
+  .dark .hero-body::before, .hero-body.notte::before {
+    background: linear-gradient(90deg, #0b2436fa, #0b283bc9 35%, transparent 73%),
+      linear-gradient(28deg, #0b2436ef 12%, transparent 50%);
+  }
+  .hero-body .paesaggio {object-position: 56% center}
+  .hero-body #sky {max-width: 61%}
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-body .paesaggio {animation: none}
+}
